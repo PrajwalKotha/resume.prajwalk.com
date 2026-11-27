@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Download, Mail, Pause, Play, RefreshCw, RotateCcw, Volume2 } from 'lucide-react';
-import { PROFILE, SKILLS, STATS } from '../data';
-import { INTRO, STEPS, TONES } from './content';
+import { EXPERIENCE, PROFILE, SKILLS, STATS } from '../data';
+import { INTRO, LANYARDS, STEPS, TONES } from './content';
 import { CardBack, CardFront } from './IdCard';
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -172,6 +172,27 @@ function turn(p, reduce) {
   if (p < 0.58) return 0.5;
   if (p < 0.88) return 0.5 + ease((p - 0.58) / 0.3) * 0.5;
   return 1;
+}
+
+// The steel clip between a strap and its card. The ID card's clip carries the
+// gradient (`defs`); the journey clips further down the page reuse it by id.
+function Clip({ defs }) {
+  return (
+    <svg className="clip" viewBox="0 0 40 64" aria-hidden="true">
+      {defs && (
+        <defs>
+          <linearGradient id="steel" x1="0" x2="1">
+            <stop offset="0" stopColor="#8d939c" />
+            <stop offset=".45" stopColor="#f4f6f8" />
+            <stop offset="1" stopColor="#7d838c" />
+          </linearGradient>
+        </defs>
+      )}
+      <rect x="6" y="0" width="28" height="14" rx="3" fill="url(#steel)" />
+      <circle cx="20" cy="24" r="9" fill="none" stroke="url(#steel)" strokeWidth="4" />
+      <rect x="14" y="31" width="12" height="33" rx="3" fill="url(#steel)" />
+    </svg>
+  );
 }
 
 // The ID card on a lanyard. The section is tall and its stage is sticky, so
@@ -348,18 +369,7 @@ function CardScene() {
                 PRAJWALK.COM · MULESOFT · SALESFORCE · DATA CLOUD · PRAJWALK.COM · MULESOFT · SALESFORCE · DATA CLOUD ·
               </span>
             </span>
-            <svg className="clip" viewBox="0 0 40 64" aria-hidden="true">
-              <defs>
-                <linearGradient id="steel" x1="0" x2="1">
-                  <stop offset="0" stopColor="#8d939c" />
-                  <stop offset=".45" stopColor="#f4f6f8" />
-                  <stop offset="1" stopColor="#7d838c" />
-                </linearGradient>
-              </defs>
-              <rect x="6" y="0" width="28" height="14" rx="3" fill="url(#steel)" />
-              <circle cx="20" cy="24" r="9" fill="none" stroke="url(#steel)" strokeWidth="4" />
-              <rect x="14" y="31" width="12" height="33" rx="3" fill="url(#steel)" />
-            </svg>
+            <Clip defs />
             <div ref={card} className="card3d">
               <CardFront />
               <CardBack />
@@ -369,6 +379,102 @@ function CardScene() {
           </div>
           <span ref={shadow} className="card-shadow" aria-hidden="true" />
         </div>
+      </div>
+    </section>
+  );
+}
+
+// One lanyard per employer, oldest first: the years span every role held
+// there and the badge carries the last title.
+const JOURNEY = [...EXPERIENCE].reverse().reduce((list, e) => {
+  const [from, to] = e.period.split(' – ').map((d) => d.split('/').pop());
+  const stint = { org: e.org, from, to, role: e.role.split(' - ')[0], team: e.team, current: e.current };
+  const last = list.at(-1);
+  if (last?.org === e.org) Object.assign(last, stint, { from: last.from });
+  else list.push(stint);
+  return list;
+}, []);
+
+// On a screen too narrow for the whole row the section pins (see page3d.css)
+// and scrolling down brings the badges to the centre one at a time, the way
+// the ID card turns. Wide screens fit every badge, so nothing moves.
+function Journey() {
+  const scene = useRef(null);
+  const row = useRef(null);
+
+  useEffect(() => {
+    const reduce = reducedMotion();
+    let id;
+    const update = () => {
+      const r = row.current;
+      const cards = r.children;
+      const first = cards[0];
+      const last = cards[cards.length - 1];
+      // measured from layout, so a badge mid-swing cannot fake an overflow
+      if (last.offsetLeft - first.offsetLeft + last.offsetWidth <= r.clientWidth + 1) {
+        r.style.transform = '';
+        return;
+      }
+      const box = scene.current.getBoundingClientRect();
+      const p = clamp(-box.top / (box.height - window.innerHeight));
+      const k = p * (cards.length - 1);
+      // ease inside each step so a badge rests in the centre before the next one comes
+      const at = reduce ? Math.round(k) : Math.floor(k) + ease(k % 1);
+      const step = cards[1].offsetLeft - first.offsetLeft;
+      r.style.transform = `translateX(${((r.clientWidth - first.offsetWidth) / 2 - at * step).toFixed(1)}px)`;
+      scene.current.style.setProperty('--jp', p.toFixed(3));
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(id);
+      id = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(id);
+    };
+  }, []);
+
+  return (
+    <section ref={scene} className="journey" aria-labelledby="journey-title" style={{ '--n': JOURNEY.length }}>
+      <div className="journey-pin">
+        <p className="kicker reveal">03 · Journey</p>
+        <h2 id="journey-title" className="display h2 reveal">
+          Every lanyard <em>I&rsquo;ve worn.</em>
+        </h2>
+        <p className="lede reveal">
+          {JOURNEY[0].from} to today: {JOURNEY.length} employers, {EXPERIENCE.length} roles, and IHG as the client
+          since 2020.
+        </p>
+        <ol ref={row} className="lanyards">
+          {JOURNEY.map((j, i) => (
+            <li key={j.org} className="lanyard reveal" style={{ '--tone': LANYARDS[j.org], '--d': `${i * 140}ms` }}>
+              <span className="l-strap" aria-hidden="true">
+                <span>{`${j.org} · `.repeat(4)}</span>
+              </span>
+              <Clip />
+              <div className="badge">
+                <h3>
+                  <span className="slot" aria-hidden="true" />
+                  {j.org}
+                </h3>
+                <img src={PROFILE.photo} alt="" width="200" height="200" loading="lazy" />
+                <p className="b-name" aria-hidden="true">
+                  {PROFILE.shortName}
+                </p>
+                <p className="b-years">
+                  {j.current && <span className="dot" aria-hidden="true" />}
+                  {j.from} – {j.to}
+                </p>
+                <p className="b-role">{j.role}</p>
+                <p className="b-team">{j.team}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -425,7 +531,7 @@ function Toolbox() {
 
   return (
     <section className="toolbox" aria-labelledby="tools-title">
-      <p className="kicker reveal">03 · Toolbox</p>
+      <p className="kicker reveal">04 · Toolbox</p>
       <h2 id="tools-title" className="display h2 reveal">
         What I build <em>with.</em>
       </h2>
@@ -502,7 +608,7 @@ function Count({ value }) {
 function Numbers() {
   return (
     <section className="numbers" aria-labelledby="numbers-title">
-      <p className="kicker reveal">04 · In numbers</p>
+      <p className="kicker reveal">05 · In numbers</p>
       <h2 id="numbers-title" className="sr-only">
         In numbers
       </h2>
@@ -523,7 +629,7 @@ function Numbers() {
 function Footer() {
   return (
     <footer className="outro">
-      <p className="kicker reveal">05 · Say hello</p>
+      <p className="kicker reveal">06 · Say hello</p>
       <h2 className="display h1 reveal">
         Let&rsquo;s build something <em>that connects.</em>
       </h2>
@@ -559,6 +665,7 @@ export default function Page() {
       <main>
         <Hero />
         <CardScene />
+        <Journey />
         <Toolbox />
         <Numbers />
       </main>

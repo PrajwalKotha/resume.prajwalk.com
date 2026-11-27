@@ -127,19 +127,19 @@ export const EXPERIENCE = [
 export const SKILLS = [
   {
     group: 'MuleSoft',
-    items: ['MuleSoft 4.x (LTS, Java 17)', 'Anypoint Platform', 'CloudHub', 'API-led architecture', 'RAML / OAS', 'REST / SOAP', 'DataWeave 2.0', 'MUnit', 'Exchange', 'Runtime Manager'],
+    items: ['MuleSoft 4.x (LTS, Java 17)', 'Anypoint Platform', 'CloudHub', 'API-led architecture', 'RAML / OAS', 'REST / SOAP', 'DataWeave 2.0', 'MUnit', 'Exchange', 'Runtime Manager', 'Anypoint Studio', 'APIkit', 'Object Store v2'],
   },
   {
     group: 'Salesforce',
-    items: ['Data Cloud (Data 360)', 'Agentforce', 'Platform Events', 'External Client Apps / OAuth', 'Org-to-org migration', 'Files'],
+    items: ['Data Cloud (Data 360)', 'Agentforce', 'Platform Events', 'External Client Apps / OAuth', 'Org-to-org migration', 'Files', 'SOQL', 'Connected Apps', 'Sandbox refresh'],
   },
   {
     group: 'Security & operations',
-    items: ['CyberArk', 'Secure Properties', 'Sumo Logic', 'API Insights', 'Git (Bitbucket, GitHub)', 'Jenkins CI/CD', 'Maven', 'Postman'],
+    items: ['CyberArk', 'Secure Properties', 'Sumo Logic', 'API Insights', 'Git (Bitbucket, GitHub)', 'Jenkins CI/CD', 'Maven', 'Postman', 'TLS / Keystores', 'Log4j2'],
   },
   {
     group: 'Languages & data',
-    items: ['Java', 'Node.js', 'Python', 'SQL', 'JSON / XML / YAML', 'SFTP', 'SharePoint', 'MDM', 'Agile Scrum', 'MCP tooling'],
+    items: ['Java', 'Node.js', 'Python', 'SQL', 'JSON / XML / YAML', 'SFTP', 'SharePoint', 'MDM', 'Agile Scrum', 'MCP tooling', 'Tableau'],
   },
 ];
 

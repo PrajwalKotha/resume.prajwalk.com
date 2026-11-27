@@ -73,6 +73,14 @@ export const STEPS = [
   },
 ];
 
+// Strap and badge colour per employer in ../data, for the journey lanyards.
+export const LANYARDS = {
+  TCS: '#2b3a8f',
+  Accenture: '#7500c0',
+  'Independent Professional Services, Inc.': '#0f766e',
+  'IHG Hotels & Resorts': '#c2410c',
+};
+
 // Key colour per skills group in ../data, for the toolbox boards.
 export const TONES = {
   MuleSoft: '#0b63c4',
