@@ -129,3 +129,6 @@ pre.json, pre.dw { margin: 0; overflow: auto; font: 13px/1.6 'IBM Plex Mono', mo
   .panes .pane:first-child { order: 3; }
   .panes .pane:first-child pre { max-height: 220px; }
 }
+
+/* temporary: resume download hidden for now; delete this rule to bring it back */
+a[download] { display: none !important; }

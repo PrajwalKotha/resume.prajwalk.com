@@ -468,3 +468,6 @@ h1.display { font-size: clamp(3.7rem, 9vw, 8.6rem); }
   .dot, .eq i, .lanyard[data-in='true'] { animation: none; }
   .bubble { transition: none; }
 }
+
+/* temporary: resume download hidden for now; delete this rule to bring it back */
+a[download] { display: none !important; }
